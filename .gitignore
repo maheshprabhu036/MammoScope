@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+__pycache__/
+venv/
+
+# AI model weights (too large for GitHub)
+*.pt
+*.pth
+
+# Build output
+frontend/dist/
+
+# OS files
+.DS_Store
+.claude/
+
+# Temp files
+*.pyc
+*.log

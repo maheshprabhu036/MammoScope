@@ -1,0 +1,1481 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------------------------------------------------------------
+   Header
+------------------------------------------------------------------------ */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 18px clamp(16px, 5vw, 56px);
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+}
+
+@media (max-width: 480px) {
+  .app-header__subtitle {
+    display: none;
+  }
+  .app-header__badge {
+    display: none;
+  }
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.app-header__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-wash);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.app-header h1 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.app-header__subtitle {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.app-header__badge {
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  background: var(--accent-wash);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  padding: 6px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------
+   Main / upload stage
+------------------------------------------------------------------------ */
+.app-main {
+  flex: 1;
+  padding: clamp(24px, 4vw, 56px);
+  display: flex;
+  justify-content: center;
+}
+
+.upload-stage {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: rise 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.upload-stage__header {
+  max-width: 68ch;
+}
+
+.upload-stage__eyebrow {
+  display: inline-block;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  margin-bottom: 10px;
+}
+
+.upload-stage__header h2 {
+  font-size: clamp(21px, 2.6vw, 26px);
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.upload-stage__guidance {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.upload-stage__guidance strong {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* Below ~640px, minmax(300px, 1fr) can force a column wider than the
+   viewport (e.g. 300px min inside a 327px content box), causing horizontal
+   scroll on the whole page. Drop the min-width floor once we're already
+   guaranteed a single column. */
+@media (max-width: 640px) {
+  .upload-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dropzone {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  min-height: 280px;
+  cursor: pointer;
+  transition: border-color 220ms ease, background-color 220ms ease, box-shadow 260ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  box-shadow: var(--shadow-soft);
+}
+
+@media (max-width: 480px) {
+  .dropzone {
+    min-height: 210px;
+  }
+}
+
+/* Scan-sweep — a quiet nod to the subject (this thing scans images), only
+   visible while a slot is empty and being considered. */
+.dropzone::after {
+  content: "";
+  position: absolute;
+  inset: -2px auto -2px auto;
+  left: 0;
+  width: 46%;
+  background: linear-gradient(90deg, transparent, var(--accent-wash) 45%, transparent);
+  transform: translateX(-140%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.dropzone:not(.dropzone--filled):hover::after,
+.dropzone--drag::after {
+  opacity: 1;
+  animation: sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.dropzone:not(.dropzone--filled):hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-3px);
+}
+
+.dropzone--drag {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  transform: translateY(-3px) scale(1.008);
+}
+
+.dropzone--filled {
+  border-style: solid;
+  border-color: var(--border-soft);
+  cursor: default;
+}
+
+.dropzone__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px;
+  width: 100%;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.dropzone__icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--accent-wash);
+  margin-bottom: 6px;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropzone:hover .dropzone__icon-badge {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.dropzone__icon {
+  color: var(--accent);
+}
+
+.dropzone__label {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dropzone__check {
+  flex-shrink: 0;
+  animation: check-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes check-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.dropzone__hint {
+  color: var(--text-muted);
+  font-size: 13px;
+  max-width: 28ch;
+}
+
+.dropzone__cta {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--accent-strong);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.dropzone:hover .dropzone__cta {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.dropzone__reject {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--critical-strong);
+}
+
+.dropzone__preview {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: preview-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dropzone__preview img {
+  width: 100%;
+  height: 230px;
+  object-fit: contain;
+  background: #14181f;
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropzone--filled:hover img {
+  transform: scale(1.015);
+}
+
+.dropzone__preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 16px;
+}
+
+.dropzone__filename {
+  font-size: 12px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropzone__clear {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 32px;
+  background: rgba(23, 33, 47, 0.75);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.dropzone__clear:hover {
+  background: rgba(30, 41, 59, 0.9);
+  transform: translateY(-1px);
+}
+
+/* ---------------------------------------------------------------------
+   Buttons
+------------------------------------------------------------------------ */
+.upload-stage__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .upload-stage__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .upload-stage__actions .button {
+    width: 100%;
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
+.upload-stage__readiness {
+  font-size: 12px;
+  color: var(--text-faint);
+  transition: color 200ms ease;
+}
+
+/* ---------------------------------------------------------------------
+   Pipeline preview — a quiet, static strip previewing the five stages
+   that will run once both views are added. Shares icons/labels with the
+   landing page's "how it works" walkthrough via ../pipelineSteps.
+------------------------------------------------------------------------ */
+.pipeline-preview {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 24px;
+}
+
+.pipeline-preview__label {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 16px;
+}
+
+.pipeline-preview__row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .pipeline-preview__row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .pipeline-preview__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pipeline-preview__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pipeline-preview__item:hover {
+  transform: translateY(-2px);
+}
+
+.pipeline-preview__item:nth-child(1) {
+  --stage-color: var(--slate);
+}
+.pipeline-preview__item:nth-child(2) {
+  --stage-color: var(--coral-strong);
+}
+.pipeline-preview__item:nth-child(3) {
+  --stage-color: var(--accent);
+}
+.pipeline-preview__item:nth-child(4) {
+  --stage-color: var(--coral-strong);
+}
+.pipeline-preview__item:nth-child(5) {
+  --stage-color: var(--accent);
+}
+
+.pipeline-preview__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--stage-color, var(--accent)) 12%, var(--bg));
+  border: 1px solid var(--border-soft);
+  flex-shrink: 0;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pipeline-preview__item:hover .pipeline-preview__icon {
+  transform: scale(1.08);
+}
+
+.pipeline-preview__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pipeline-preview__title {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------------
+   Loading state: spinner + rotating stage hint + a visible checklist of
+   what the pipeline is doing. Not literally wired to backend progress
+   (one JSON response, no progress events) — a calm, informative
+   placeholder so the multi-second wait doesn't read as a stalled button.
+------------------------------------------------------------------------ */
+.button__spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 800ms linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.analysis-progress {
+  list-style: none;
+  margin: -8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+}
+
+.analysis-progress__item {
+  font-size: 12px;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: color 300ms ease;
+}
+
+.analysis-progress__item::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+  transition: background-color 300ms ease, border-color 300ms ease, transform 300ms ease;
+}
+
+.analysis-progress__item--active {
+  color: var(--accent-strong);
+}
+
+.analysis-progress__item--active::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: scale(1.15);
+}
+
+.analysis-progress__item--done {
+  color: var(--text-muted);
+}
+
+.analysis-progress__item--done::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------------
+   Notices
+------------------------------------------------------------------------ */
+.notice {
+  border-radius: var(--radius);
+  padding: 17px 20px;
+  border: 1px solid;
+  animation: rise 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.notice strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-family: "Manrope", sans-serif;
+}
+
+.notice p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.notice--neutral {
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+
+.notice--warning {
+  background: var(--warning-wash);
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+}
+
+.notice--warning strong {
+  color: var(--warning);
+}
+
+.notice--critical {
+  background: var(--critical-wash);
+  border-color: color-mix(in srgb, var(--critical) 40%, transparent);
+}
+
+.notice--critical strong {
+  color: var(--critical-strong, var(--critical));
+}
+
+/* ---------------------------------------------------------------------
+   Results shell
+------------------------------------------------------------------------ */
+.results {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.results__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.results__header h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------
+   Step tracker
+------------------------------------------------------------------------ */
+.step-tracker {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+/* Five cards in a row genuinely can't fit 375px legibly. Rather than
+   squish them, switch to a horizontal scroll-snap strip: each card keeps
+   a fixed, readable width and the row scrolls — closer to a status strip
+   on a physical instrument than a cramped grid. */
+@media (max-width: 720px) {
+  .step-tracker {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 2px 2px 10px;
+    margin: 0 -2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .step-tracker__item {
+    flex: 0 0 auto;
+    width: 158px;
+    scroll-snap-align: start;
+  }
+}
+
+.step-tracker__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 16px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+}
+
+.step-tracker__item--confirmed {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border-soft));
+  box-shadow: var(--shadow-soft);
+}
+
+.step-tracker__item--attention {
+  border-color: color-mix(in srgb, var(--coral) 45%, var(--border-soft));
+  background: var(--coral-wash);
+}
+
+.step-tracker__item--pending {
+  /* final opacity is set by the GSAP reveal timeline per-item */
+}
+
+.step-tracker__connector {
+  display: none;
+}
+
+@media (min-width: 721px) {
+  .step-tracker__item {
+    overflow: visible;
+  }
+  .step-tracker__connector {
+    display: block;
+    position: absolute;
+    top: 26px;
+    right: -7px;
+    width: 10px;
+    height: 1.5px;
+    background: var(--border);
+  }
+}
+
+.step-tracker__node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-tracker__index {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.step-tracker__label {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.step-tracker__caption {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.step-tracker__item--confirmed .step-tracker__caption {
+  color: var(--accent-strong);
+}
+
+.step-tracker__item--attention .step-tracker__caption {
+  color: var(--coral-strong);
+}
+
+/* ---------------------------------------------------------------------
+   Pipeline panels (sequential reveal below the tracker)
+------------------------------------------------------------------------ */
+.pipeline-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pipeline-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--stage-color, var(--border-soft));
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-soft);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease;
+}
+
+.pipeline-panel:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.pipeline-panel--chestwall {
+  --stage-color: var(--slate);
+}
+.pipeline-panel--nipple {
+  --stage-color: var(--coral-strong);
+}
+.pipeline-panel--mass {
+  --stage-color: var(--coral-strong);
+}
+.pipeline-panel--finale {
+  --stage-color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .pipeline-panel {
+    padding: 18px;
+  }
+}
+
+.pipeline-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-faint);
+  margin-bottom: 14px;
+}
+
+.pipeline-panel__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--stage-color, var(--accent)) 12%, var(--bg));
+  flex-shrink: 0;
+}
+
+.pipeline-panel__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pipeline-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+}
+
+.pipeline-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pipeline-panel__field-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.pipeline-panel__value {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.pipeline-panel--finale {
+  text-align: center;
+  padding: 32px 24px 36px;
+}
+
+.pipeline-panel--finale h3 {
+  text-align: left;
+}
+
+.pipeline-panel__empty-clock {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 48px 20px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  max-width: 46ch;
+  margin: 0 auto;
+}
+
+.pipeline-panel__final-readout {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: clamp(22px, 3vw, 30px);
+  color: var(--accent-strong);
+  margin: 22px 0 4px;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------------
+   Image cards (real backend-rendered composites — no grain, ever)
+------------------------------------------------------------------------ */
+.results__image-card {
+  margin: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-soft);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease;
+}
+
+.results__image-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.results__image-card img {
+  width: 100%;
+  display: block;
+  background: #10141b;
+}
+
+/* The quadrant composite is a wide side-by-side CC+MLO render from the
+   backend — shrinking it to fit a 375px column would make both halves
+   illegible. Let it keep a legible minimum width and scroll horizontally
+   on narrow viewports instead. */
+.results__image-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #10141b;
+}
+
+.results__image-scroll img {
+  width: 100%;
+  min-width: 640px;
+}
+
+@media (min-width: 640px) {
+  .results__image-scroll img {
+    min-width: 0;
+  }
+}
+
+.results__image-card--clock {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.results__image-card figcaption {
+  padding: 12px 16px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.results__image-card__caption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.results__image-card__caption .pipeline-panel__icon {
+  --stage-color: var(--accent);
+}
+
+.results__image-card__tag {
+  color: var(--accent-strong);
+  background: var(--accent-wash);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------
+   Detection rows
+------------------------------------------------------------------------ */
+.detection-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detection-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.detection-row__main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+@media (max-width: 480px) {
+  .detection-row__variant {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
+
+.detection-row:last-child {
+  border-bottom: none;
+}
+
+/* ---------------------------------------------------------------------
+   Confidence bar — colored fill mirrors the StatusPill tone right above it.
+------------------------------------------------------------------------ */
+.confidence-bar {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-soft);
+  overflow: hidden;
+}
+
+.confidence-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--text-faint);
+}
+
+.confidence-bar--success .confidence-bar__fill {
+  background: var(--success);
+}
+
+.confidence-bar--warning .confidence-bar__fill {
+  background: var(--warning);
+}
+
+.confidence-bar--neutral .confidence-bar__fill {
+  background: var(--text-faint);
+}
+
+.detection-row__coords {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.detection-row__label {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  width: 40px;
+  flex-shrink: 0;
+}
+
+.detection-row__mass-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+  flex-shrink: 0;
+}
+
+.detection-row__prob {
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.detection-row__variant {
+  color: var(--text-faint);
+  font-size: 12px;
+  margin-left: auto;
+}
+
+/* ---------------------------------------------------------------------
+   Readout list
+------------------------------------------------------------------------ */
+.readout {
+  margin: 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.readout__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) 1fr;
+  gap: 6px 16px;
+  align-items: baseline;
+  text-align: left;
+}
+
+@media (max-width: 480px) {
+  .readout__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+.readout__row dt {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .readout__row dt {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+.readout__row dd {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.readout__row--final {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.readout__row--final dt {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.readout__final-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+/* ---------------------------------------------------------------------
+   MULD reasoning — the backend hands back one prose sentence; parsed
+   client-side into basis / direction / target so it reads as a small
+   directional readout instead of a run-in sentence.
+------------------------------------------------------------------------ */
+.muld-reason {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.muld-reason--none {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
+.muld-reason__basis {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.muld-reason__shift {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.muld-reason__shift--down {
+  color: var(--coral-strong);
+  background: var(--coral-wash);
+}
+
+.muld-reason__shift--up {
+  color: var(--accent-strong);
+  background: var(--accent-wash);
+}
+
+.muld-reason__target {
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------------------
+   Status pill
+------------------------------------------------------------------------ */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.status-pill--neutral {
+  background: var(--border-soft);
+  color: var(--text-muted);
+}
+
+.status-pill--success {
+  background: var(--success-wash);
+  color: color-mix(in srgb, var(--success) 65%, black);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+}
+
+.status-pill--warning {
+  background: var(--warning-wash);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+}
+
+.status-pill--critical {
+  background: var(--critical-wash);
+  color: var(--critical-strong, var(--critical));
+  border-color: color-mix(in srgb, var(--critical) 40%, transparent);
+}
+
+/* ---------------------------------------------------------------------
+   Nipple Review Stage
+------------------------------------------------------------------------ */
+.nipple-review {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px);
+}
+
+.nipple-review__header {
+  margin-bottom: 28px;
+}
+
+.nipple-review__header h2 {
+  margin: 6px 0 8px;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nipple-review__guidance {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  max-width: 640px;
+}
+
+.nipple-review__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 720px) {
+  .nipple-review__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nipple-review__view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nipple-review__label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.nipple-review__view-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.nipple-review__view-hint {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.nipple-review__image-container {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--border-soft);
+  cursor: crosshair;
+  background: #0a0a0a;
+  transition: border-color 0.2s ease;
+  user-select: none;
+}
+
+.nipple-review__image-container--hovering {
+  border-color: var(--accent);
+}
+
+.nipple-review__image-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.nipple-review__click-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.nipple-review__image-container--hovering .nipple-review__click-hint {
+  opacity: 1;
+}
+
+/* Nipple marker */
+.nipple-review__marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.nipple-review__marker-ring {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid #ff3b5c;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(255, 59, 92, 0.5), inset 0 0 4px rgba(255, 59, 92, 0.2);
+  animation: nipple-pulse 2s ease-in-out infinite;
+}
+
+.nipple-review__marker-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+}
+
+.nipple-review__marker-crosshair::before,
+.nipple-review__marker-crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 59, 92, 0.8);
+}
+
+.nipple-review__marker-crosshair::before {
+  width: 1.5px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nipple-review__marker-crosshair::after {
+  height: 1.5px;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@keyframes nipple-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 59, 92, 0.5), inset 0 0 4px rgba(255, 59, 92, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 59, 92, 0.7), inset 0 0 6px rgba(255, 59, 92, 0.3);
+  }
+}
+
+.nipple-review__no-nipple {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.88rem;
+}
+
+.nipple-review__no-nipple .mono {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.nipple-review__no-image {
+  padding: 80px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+/* Status bar */
+.nipple-review__status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  background: var(--bg-panel);
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+}
+
+.nipple-review__status--modified {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.nipple-review__status--ok {
+  color: color-mix(in srgb, var(--success) 80%, white);
+}
+
+.nipple-review__status--warn {
+  color: var(--warning);
+}
+
+/* Actions */
+.nipple-review__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Info notice */
+.notice--info {
+  background: var(--accent-wash);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+.notice--info strong {
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------
+   Combined quadrant badge (UOQ / UIQ / LOQ / LIQ)
+------------------------------------------------------------------------ */
+.readout__row--quadrant {
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.readout__row--quadrant dt {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.quadrant-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quadrant-badge__abbr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 14px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  background: linear-gradient(135deg, rgba(74, 124, 124, 0.18), rgba(74, 124, 124, 0.08));
+  color: var(--accent-strong);
+  border: 1.5px solid rgba(74, 124, 124, 0.35);
+}
+
+.quadrant-badge__full {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
